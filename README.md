@@ -29,7 +29,7 @@ What else it does:
 - **Direct uploads require a signed-in user**, are rate limited per IP, and record who uploaded each blob. Until the form is saved, a direct upload has no attachment, so only its uploader can read it (editors preview uploads immediately). Or turn direct uploads off entirely.
 - **Optionally refuses requests that carry an `Authorization` header**, so an API bearer token can never ride on a browser session cookie to reach a file.
 
-Works with Rails 7.2+ and both proxy and redirect serving.
+Works with Rails 7.2+ and both proxy and redirect serving. If you use [active_storage_encryption](https://github.com/cheddar-me/active_storage_encryption), its direct upload and streaming endpoints follow the same settings, with nothing to configure.
 
 ## Install
 
@@ -102,7 +102,7 @@ end
 
 - **Service URLs you generate yourself.** `blob.url` and `rails_storage_redirect` hand out a signed URL to the storage service; whoever holds that URL can fetch the file until it expires (`config.active_storage.service_urls_expire_in`, 5 minutes by default). The access check happens before the redirect, not after.
 - **Public services.** On a `public: true` service the redirect still checks access, but it points at a permanent, unsigned bucket URL that anyone can reuse.
-- **`ActiveStorage::DiskController`.** It serves signed, expiring keys that a check above already issued.
+- **`ActiveStorage::DiskController`**, and the streaming endpoint of active_storage_encryption. They serve signed, expiring URLs that a check above already issued. Only `reject_authorization_header` applies to them.
 
 ## License
 

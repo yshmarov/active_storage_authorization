@@ -6,6 +6,7 @@ gemspec path: '..'
 
 gem 'actiontext', '~> 8.0.0'
 gem 'activestorage', '~> 8.0.0'
+gem 'active_storage_encryption'
 gem 'minitest', '~> 5.0'
 gem 'railties', '~> 8.0.0'
 gem 'rake'

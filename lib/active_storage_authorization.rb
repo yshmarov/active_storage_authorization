@@ -15,7 +15,9 @@ module ActiveStorageAuthorization
   autoload :Attachment, 'active_storage_authorization/attachment'
   autoload :CurrentUser, 'active_storage_authorization/current_user'
   autoload :ServingGuard, 'active_storage_authorization/serving_guard'
+  autoload :DirectUploadMinting, 'active_storage_authorization/direct_upload_minting'
   autoload :DirectUploadGuard, 'active_storage_authorization/direct_upload_guard'
+  autoload :EncryptedDirectUploadGuard, 'active_storage_authorization/encrypted_direct_upload_guard'
   autoload :AuthorizationHeaderGuard, 'active_storage_authorization/authorization_header_guard'
 
   # Evaluated inside the Active Storage controller (so `cookies`, `request`
@@ -59,7 +61,16 @@ module ActiveStorageAuthorization
     ActiveStorage::BaseController.include(AuthorizationHeaderGuard)
     serving_controllers.each { |controller| controller.include(ServingGuard) }
     ActiveStorage::DirectUploadsController.include(DirectUploadGuard)
+    install_encryption_guards if defined?(ActiveStorageEncryption::Engine)
   end
+
+  # active_storage_encryption's controllers inherit from ActionController::Base,
+  # so nothing included into Active Storage's own reaches them.
+  def self.install_encryption_guards
+    ActiveStorageEncryption::EncryptedBlobProxyController.include(AuthorizationHeaderGuard)
+    ActiveStorageEncryption::EncryptedBlobsController.include(AuthorizationHeaderGuard, EncryptedDirectUploadGuard)
+  end
+  private_class_method :install_encryption_guards
 end
 
 require 'active_storage_authorization/railtie' if defined?(Rails::Railtie)
