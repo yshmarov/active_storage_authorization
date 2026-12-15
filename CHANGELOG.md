@@ -2,6 +2,16 @@
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-12-16
+
+- The direct upload and streaming endpoints of `active_storage_encryption` are
+  now guarded when that gem is loaded. Its controllers don't inherit from
+  Active Storage's, so `direct_uploads`, `direct_upload_rate_limit` and
+  `reject_authorization_header` did not apply to them: anyone could mint a
+  direct upload there, even with `:deny`, and name any user as its uploader.
+- Costs: an app that let visitors upload directly through that gem now gets a
+  403 from it, as it already did from Active Storage's own endpoint.
+
 ## [1.0.0] - 2026-12-13
 
 - First stable release, with the same API as 0.1.0. From now on, a breaking

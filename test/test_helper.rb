@@ -9,6 +9,7 @@ require 'active_record/railtie'
 require 'action_controller/railtie'
 require 'active_storage/engine'
 require 'action_text/engine'
+require 'active_storage_encryption'
 require 'active_storage_authorization'
 require 'minitest/autorun'
 
@@ -24,11 +25,18 @@ class Dummy < Rails::Application
   config.secret_key_base = 'test'
   config.hosts.clear
   config.active_storage.service = :test
-  config.active_storage.service_configurations = { test: { service: 'Disk', root: Dir.mktmpdir } }
+  config.active_storage.service_configurations = {
+    test: { service: 'Disk', root: Dir.mktmpdir },
+    encrypted: { service: 'EncryptedDisk', root: Dir.mktmpdir, private_url_policy: 'stream' }
+  }
+  config.active_record.encryption.primary_key = 'test'
+  config.active_record.encryption.deterministic_key = 'test'
+  config.active_record.encryption.key_derivation_salt = 'test'
   config.action_controller.cache_store = :memory_store
   config.action_controller.allow_forgery_protection = false
 end
 Rails.application.initialize!
+Rails.application.routes.append { mount ActiveStorageEncryption::Engine, at: '/encrypted' }
 Rails.application.reload_routes!
 
 ActiveRecord::Schema.verbose = false
@@ -47,6 +55,7 @@ ActiveRecord::Schema.define do
     t.string :service_name, null: false
     t.bigint :byte_size, null: false
     t.string :checksum
+    t.string :encryption_key
     t.datetime :created_at, null: false
     t.index :key, unique: true
   end
