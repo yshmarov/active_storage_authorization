@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-12-16
+
 - The direct upload and streaming endpoints of `active_storage_encryption` are
   now guarded when that gem is loaded. Its controllers don't inherit from
   Active Storage's, so `direct_uploads`, `direct_upload_rate_limit` and
