@@ -82,9 +82,53 @@ class ServingTest < ActiveStorageAuthorizationTestCase
     assert_response :forbidden
   end
 
+  test 'refuses a variant before generating it' do
+    blob = private_image
+
+    downloads = capture_downloads do
+      get rails_blob_representation_path(blob.signed_id, variation_key(blob), blob.filename), headers: as(@stranger)
+      assert_response :forbidden
+
+      get rails_blob_representation_proxy_path(blob.signed_id, variation_key(blob), blob.filename)
+      assert_response :forbidden
+    end
+
+    assert_empty downloads
+  end
+
+  test 'serves a variant to a user the record allows' do
+    blob = private_image
+    blob.service.upload(blob.variant(resize_to_limit: [10, 10]).key, StringIO.new('resized'))
+
+    get rails_blob_representation_path(blob.signed_id, variation_key(blob), blob.filename), headers: as(@owner)
+    assert_response :redirect
+
+    get rails_blob_representation_proxy_path(blob.signed_id, variation_key(blob), blob.filename), headers: as(@owner)
+    assert_response :success
+    assert_equal 'resized', response.body
+  end
+
   test 'guards every controller that serves blob bytes' do
     ActiveStorageAuthorization.serving_controllers.each do |controller|
       assert_includes controller.ancestors, ActiveStorageAuthorization::ServingGuard
     end
+  end
+
+  private
+
+  def private_image
+    blob = ActiveStorage::Blob.create_and_upload!(io: StringIO.new('image'), filename: 'a.png',
+                                                  content_type: 'image/png', identify: false)
+    @document.file.attach(blob)
+    blob
+  end
+
+  def variation_key(blob) = blob.variant(resize_to_limit: [10, 10]).variation.key
+
+  def capture_downloads(&)
+    events = []
+    ActiveSupport::Notifications.subscribed(->(*, payload) { events << payload[:key] },
+                                            /download.*\.active_storage/, &)
+    events
   end
 end

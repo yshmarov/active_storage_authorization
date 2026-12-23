@@ -90,13 +90,18 @@ def active_storage_accessible_to?(user, **) = user == author
 module VirusScanGuard
   extend ActiveSupport::Concern
 
-  included { before_action -> { head :forbidden if @blob.metadata["scan"] == "pending" } }
+  included do
+    before_action -> { head :forbidden if @blob.metadata["scan"] == "pending" }
+    before_action :set_representation if private_method_defined?(:set_representation)
+  end
 end
 
 Rails.application.config.to_prepare do
   ActiveStorageAuthorization.serving_controllers.each { it.include(VirusScanGuard) }
 end
 ```
+
+The second `before_action` matters on the two representation controllers. Rails generates the variant in `set_representation`, and declaring that callback again moves it behind your check. Without it, a refused file is still processed.
 
 ## What it does not cover
 

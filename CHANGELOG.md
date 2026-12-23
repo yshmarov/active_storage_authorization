@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+## [1.0.2] - 2026-12-23
+
+- A refused variant or preview is no longer generated. Rails generated it before
+  the access check ran, so the response was a 403 but the file had already been
+  downloaded and processed.
+- Guards of your own on the representation controllers need the same ordering.
+  See "Adding your own guards" in the README.
+
 ## [1.0.1] - 2026-12-16
 
 - The direct upload and streaming endpoints of `active_storage_encryption` are
